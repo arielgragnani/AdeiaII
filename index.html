@@ -69,7 +69,8 @@ function save(){M.forEach(o=>{if(!o.un)st[o.id]=[o.x,o.y,o.k,o.n]});wr(KEY,st);w
 const S=()=>({width:stage.offsetWidth,height:stage.offsetHeight});const svg=$("s"),vp=$("vp"),stage=$("stage");
 let V={k:.2,tx:0,ty:0},mode="v",sel=null,moveId=null;
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
-function apply(){vp.setAttribute("transform",`translate(${V.tx},${V.ty}) scale(${V.k})`);M.forEach(o=>{if(o.g)o.g.setAttribute("transform",`translate(${o.x},${o.y}) scale(${1/V.k})`)})}
+function apply(){vp.setAttribute("transform",`translate(${V.tx},${V.ty}) scale(${V.k})`);M.forEach(o=>{if(o.g)o.g.setAttribute("transform",`translate(${o.x},${o.y}) scale(${1/V.k})`)});if(PG)PG.setAttribute("transform",`translate(1215,760) scale(${1/V.k})`)}
+let PG=null;function drawPalco(){const on=sel=="palco";PG=el("g",{class:"m"},$("mk"));PG.dataset.id="palco";el("rect",{x:-40,y:-17,width:80,height:34,rx:17,fill:on?"#378ADD":"#fff","fill-opacity":.92,stroke:"#378ADD","stroke-width":4},PG);const t=el("text",{y:6,"font-size":16,"text-anchor":"middle",fill:on?"#fff":"#111","font-weight":700},PG);t.textContent="Palco"}
 function fitK(){const r=S();return Math.min(r.width/3200,r.height/1670)}
 function fit(){const r=S();V.k=fitK();V.tx=(r.width-3200*V.k)/2;V.ty=(r.height-1670*V.k)/2;apply()}
 function clamp(){const r=S(),f=fitK();V.k=Math.max(f*.9,Math.min(V.k,2.2));const w=3200*V.k,h=1670*V.k;
@@ -83,7 +84,7 @@ function draw(o){if(o.g)o.g.remove();if(o.un){o.g=null;return}
  el("circle",{r:on?22:17,fill:on?c:"#fff","fill-opacity":on?.95:.85,stroke:c,"stroke-width":on?5:4},g);
  const t=el("text",{y:6,"font-size":o.n>9?15:17,"text-anchor":"middle",fill:on&&o.k!="a"?"#fff":"#111"},g);t.textContent=o.n;
  g.dataset.id=o.id}
-function drawAll(){$("mk").innerHTML="";M.forEach(draw);apply();chips()}
+function drawAll(){$("mk").innerHTML="";M.forEach(draw);drawPalco();apply();chips()}
 function chips(){const c=$("chips");c.innerHTML="";[...M].sort((a,b)=>a.n-b.n).forEach(o=>{const b=document.createElement("button");b.className="chip "+o.k+(o.id==sel?" sel":"")+(o.un?" un":"");b.textContent=o.n;b.onclick=()=>pick(o.id,true);c.appendChild(b);if(o.id==sel)setTimeout(()=>b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"}),0)});
  const pb=document.createElement("button");pb.className="chip pl"+(sel=="palco"?" sel":"");pb.textContent="Palco";pb.style.padding="0 14px";pb.onclick=()=>pick("palco");c.appendChild(pb);if(sel=="palco")setTimeout(()=>pb.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"}),0);
  const pd=document.createElement("button");pd.className="chip pd"+(sel=="pend"?" sel":"");pd.textContent="Pendências";pd.style.padding="0 4px";pd.onclick=()=>pick("pend");c.appendChild(pd);
